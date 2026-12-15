@@ -52,8 +52,9 @@ jobs:
             Thank you for this pull request; before it can be taken, read [CLA-v1.md](https://github.com/trindle-os/trindle/blob/main/CLA-v1.md), which gives the copyright in your contribution to the Maintainer named there, who may relicense it, and sign by replying with the exact sentence below as a comment.
           custom-allsigned-prcomment: Everyone on this pull request has signed the contributor agreement.
           signed-commit-message: $contributorName signed the CLA in $owner/$repo
-          # A merged pull request is locked, so talk moves to a new task.
-          lock-pullrequest-aftermerge: true
+          # Left unlocked: the contributor bot thanks the author on the pull
+          # request after the merge.
+          lock-pullrequest-aftermerge: false
           suggest-recheck: false
 
           # Option: one signatures file for every repository, so a contributor
