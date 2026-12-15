@@ -37,7 +37,7 @@ section "Ready for a yes or no" "$ready"
 section "New reports" "$reports"
 section "Tasks about to be freed" "$soon"
 section "Newly trusted" "$trusted"
-section "Blocked" "$blocked"
+section "Newly blocked" "$blocked"
 body="$(marker summary) $(marker "summary-date:$today")
 $text"
 
