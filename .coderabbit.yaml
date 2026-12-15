@@ -1,0 +1,25 @@
+# CodeRabbit reviews every pull request against Trindle's own rules.
+language: en-GB
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "**/*"
+      instructions: >-
+        Judge the change against docs/how-trindle-is-built.md and AGENTS.md. Flag as
+        major: a second language or toolkit, colours, sizes or on-screen words written
+        in the code instead of share/style.css, share/themes or share/lang/en/, a
+        removed setting, a change with no test that fails without it, dead code,
+        unused imports, secrets or home folder paths, and anything that trusts
+        plugin or outside input. Check that the pull request does only what its
+        linked task asks.
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - docs/how-trindle-is-built.md
+      - AGENTS.md

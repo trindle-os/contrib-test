@@ -1,0 +1,32 @@
+{
+  "day_seconds": 86400,
+  "warn_days": 5,
+  "free_days": 7,
+  "soon_days": 1,
+  "answer_within_hours": 48,
+  "fail_close_days": 3,
+  "rubbish_limit": 3,
+  "rubbish_window_days": 30,
+  "block_days": 30,
+  "trusted_merges": 3,
+  "tasks_new": 1,
+  "tasks_trusted": 2,
+  "summary_hour_utc": 6,
+  "summary_title": "Waiting for Charlie",
+  "labels": {
+    "ready": "ready",
+    "taken": "taken",
+    "first": "good first task",
+    "high": "high priority",
+    "charlie": "ready for Charlie",
+    "report": "report",
+    "closed": "auto-closed",
+    "blocked": "blocked"
+  },
+  "required_checks": ["build", "cla"],
+  "review_bot": "coderabbitai",
+  "review_check": "CodeRabbit",
+  "task_model": "claude-sonnet-5-5",
+  "report_bot": "buildmorphic[bot]",
+  "serious_marks": ["Critical", "Major"]
+}

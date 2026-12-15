@@ -1,0 +1,24 @@
+name: Task
+description: A piece of work for a contributor to claim (maintainer only)
+labels: []
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What to do
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files it touches
+      placeholder: "- src/settings/mouse.rs"
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done means
+      placeholder: "- A test in tests/mouse.rs shows the speed is kept after a restart"
+    validations:
+      required: true

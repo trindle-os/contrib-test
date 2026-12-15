@@ -1,0 +1,32 @@
+# Labels reports arriving from Buildmorphic, and tells Buildmorphic's chat room
+# when the maintainer marks a task ready.
+# Safe with forks: issues events carry no contributor code; this checks out
+# main only, to read tools/contrib.
+name: contrib-issues
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  issue:
+    runs-on: ubuntu-24.04
+    steps:
+      # actions/checkout v4.2.2, pinned to its commit.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: tools/contrib/issues.sh "$ACTION" "$ISSUE" "$AUTHOR" "$SENDER" "$LABEL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ github.event.action }}
+          ISSUE: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          SENDER: ${{ github.event.sender.login }}
+          LABEL: ${{ github.event.label.name }}
+          CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
+          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}

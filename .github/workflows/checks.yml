@@ -1,0 +1,23 @@
+# Test repository only: the same check names as Trindle's ci.yml, on a sample crate.
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      # actions/checkout v4.2.2, pinned to its commit.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build
+        run: cargo build --release --locked
+      - name: Test
+        run: cargo test --release --locked
+      - name: Clippy
+        run: cargo clippy --release --locked -- -D warnings
+      - name: Contributor rules
+        run: |
+          tools/contrib/tests/rules-test.sh
+          LC_ALL=C.UTF-8 tools/contrib/tests/rules-test.sh
+          shellcheck tools/contrib/*.sh tools/contrib/tests/*.sh

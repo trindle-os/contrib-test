@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a problem
+    url: https://trindle.buildmorphic.com/report
+    about: Reports go through Buildmorphic; no GitHub account needed.
+  - name: Ask a question
+    url: https://trindle-community.buildmorphic.com
+    about: Questions and ideas on the Trindle community.

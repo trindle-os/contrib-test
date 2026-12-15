@@ -1,0 +1,34 @@
+# Refreshes "ready for Charlie" when checks finish or the review bot reports.
+# Reviews alone are not a trigger: for forks GitHub gives that event a
+# read-only token, so the hourly tidy picks them up.
+# Safe with forks: workflow_run, status and check_suite run from main; this
+# checks out main only, to read tools/contrib, and reads results through the API.
+name: contrib-ready
+on:
+  workflow_run:
+    workflows: [checks, cla-check]
+    types: [completed]
+  status:
+  check_suite:
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  ready:
+    runs-on: ubuntu-24.04
+    concurrency: contrib-ready
+    steps:
+      # actions/checkout v4.2.2, pinned to its commit.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      # Every open pull request is looked at: GitHub leaves out the pull
+      # request number for forks in these events.
+      - run: gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f per_page=100 --paginate --jq '.[].number' | xargs -r -n1 tools/contrib/ready.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}

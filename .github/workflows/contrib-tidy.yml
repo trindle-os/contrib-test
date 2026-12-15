@@ -1,0 +1,38 @@
+# The hourly round: missed claims, the 5 and 7 day timers, pull requests still
+# failing after 3 days, "ready for Charlie", and the morning summary. Scheduled
+# runs can start late or be skipped, so every step compares dates.
+# Safe with forks: schedule and workflow_dispatch run from main; this checks out
+# main only, to read tools/contrib, and never runs a pull request's code.
+name: contrib-tidy
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      summary_now:
+        description: Write the summary now
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  tidy:
+    runs-on: ubuntu-24.04
+    concurrency: contrib-state
+    steps:
+      # actions/checkout v4.2.2, pinned to its commit.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: tools/contrib/tidy.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTRIB_SUMMARY_NOW: ${{ inputs.summary_now && '1' || '' }}
+          CONTRIB_DAY_SECONDS: ${{ vars.CONTRIB_DAY_SECONDS }}
+          CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
+          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}

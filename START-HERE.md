@@ -1,0 +1,62 @@
+# Start here
+
+Thank you for wanting to help with Trindle. Trindle is a Linux desktop written in Rust, with its own toolkit and its own window manager, built on Debian 13.
+
+This page is the whole set of rules. Your AI helper (Claude Code, Codex or another) reads the same rules in [AGENTS.md](AGENTS.md).
+
+## Two ways in
+
+- **Report a problem, no GitHub account needed.** Use [trindle.buildmorphic.com/report](https://trindle.buildmorphic.com/report) or the **Report a problem** button in Trindle. Reports arrive here labelled `report`. They cannot be claimed; the maintainer turns them into tasks.
+- **Take a task and send a change.** On GitHub only, as below.
+
+## 1. Find a task
+
+Open the [issues labelled `ready`](../../issues?q=is%3Aopen+label%3Aready). Each one says what to do, which files it touches and exactly what done looks like. `good first task` is a good place to begin.
+
+## 2. Claim it
+
+Comment `/claim` on the issue. A bot assigns it to you and labels it `taken`; nobody else can claim it after that. If someone claimed it first, the bot says so.
+
+- You hold **one task at a time**, or **two once trusted**.
+- `high priority` tasks are for **trusted** contributors.
+- Changed your mind? Comment `/unclaim` and it goes back to `ready`.
+
+## 3. Keep it moving
+
+A task counts as active while you comment on it, open a pull request that links it, or push commits to that pull request.
+
+- After **5 days** with none of those, the bot posts a reminder.
+- After **7 days**, the task is freed for someone else, with a note saying why.
+- While your pull request is labelled `ready for Charlie`, the clock stops: the wait is on the maintainer, not you.
+
+## 4. Build, test, send
+
+Follow [docs/how-trindle-is-built.md](docs/how-trindle-is-built.md). Before opening a pull request, both of these must pass on your machine:
+
+```bash
+cargo test --release --locked
+cargo clippy --release --locked -- -D warnings
+```
+
+Then open the pull request and put `Fixes #123` (your task's number) in its description. The checks run again on GitHub, and CodeRabbit reviews the change. Answer its review in the pull request.
+
+When every check passes and nothing serious is left in the review, the pull request is labelled `ready for Charlie`. The maintainer then says yes or no. A yes is a squash merge: one commit on main, credited to you.
+
+First pull request? Sign the contributor agreement when the bot asks. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What closes a pull request
+
+The bot closes a pull request, with a note saying why, when:
+
+- it links no task,
+- the task it links is not claimed by you,
+- its checks are still failing **3 days** after it was opened.
+
+## Trusted and blocked
+
+- **Trusted:** after **3 merged pull requests**, automatically. Trusted contributors hold two tasks and may take `high priority` ones.
+- **Blocked:** each closing above counts against you. **3 within 30 days** pauses your pull requests and claims for **30 days**; the bot closes or refuses them meanwhile. A **second** pause is permanent.
+
+## Security problems
+
+Never in an issue. See [SECURITY.md](SECURITY.md).

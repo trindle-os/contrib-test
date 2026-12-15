@@ -1,0 +1,56 @@
+# Answers /claim and /unclaim on tasks, and /task from the maintainer on reports.
+# Safe with forks: issue_comment always runs the workflow from main, never a
+# contributor's branch. It checks out main only, to read tools/contrib, and
+# passes comment text to the scripts as data, never as shell.
+name: contrib-comments
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  claim:
+    if: github.event.issue.pull_request == null && (contains(github.event.comment.body, '/claim') || contains(github.event.comment.body, '/unclaim'))
+    runs-on: ubuntu-24.04
+    # One state change at a time across all tasks, so two claims at once are
+    # answered in order. A run GitHub drops here is made up by the hourly tidy.
+    concurrency: contrib-state
+    steps:
+      # actions/checkout v4.2.2, pinned to its commit.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: tools/contrib/claim.sh "$ISSUE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          CONTRIB_DAY_SECONDS: ${{ vars.CONTRIB_DAY_SECONDS }}
+          CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
+          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
+
+  task:
+    # Only the maintainer's own comment counts; task.sh checks the login again.
+    if: github.event.issue.pull_request == null && contains(github.event.comment.body, '/task') && github.event.comment.user.login == (vars.CONTRIB_MAINTAINER || github.repository_owner)
+    runs-on: ubuntu-24.04
+    concurrency: contrib-task-${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm install -g @anthropic-ai/claude-code@2.1.347
+      - run: |
+          [ "$(printf '%s' "$BODY" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')" = /task ] || exit 0
+          tools/contrib/task.sh "$ISSUE" "$WHO"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.comment.body }}
+          ISSUE: ${{ github.event.issue.number }}
+          WHO: ${{ github.event.comment.user.login }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
+          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}

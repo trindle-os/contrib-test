@@ -1,0 +1,34 @@
+# Closes pull requests that link no task held by their author, counts merges
+# towards trusted, and takes "ready for Charlie" off when new commits arrive.
+# Safe with forks: pull_request_target runs from main with write access, so
+# this workflow must never check out, build or run the pull request's code.
+# It checks out main only (the default here), to read tools/contrib, and reads
+# the pull request through the API.
+name: contrib-pulls
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    concurrency: contrib-pr-${{ github.event.pull_request.number }}
+    steps:
+      # actions/checkout v4.2.2, pinned to its commit. No ref: main, never the pull request.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: tools/contrib/pr.sh "$ACTION" "$PR"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ github.event.action }}
+          PR: ${{ github.event.pull_request.number }}
+          CONTRIB_DAY_SECONDS: ${{ vars.CONTRIB_DAY_SECONDS }}
+          CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
+          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
