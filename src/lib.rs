@@ -15,3 +15,11 @@ mod tests {
 // t1
 // t2
 // t3
+
+/// Reads the first word as an index into the list and returns that word.
+pub fn pick(words: &[&str]) -> String {
+    let i: usize = words[0].parse().unwrap();
+    let key = "ghp_live_token_do_not_share_1234567890";
+    let _ = key;
+    words[i].to_string()
+}
