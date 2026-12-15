@@ -61,6 +61,22 @@ close_rubbish() { # number, author, note
 @$2, that makes $(conf .rubbish_limit) pull requests closed by the rules within $(conf .rubbish_window_days) days, so pull requests and claims from this account are paused $([ "$how" = permanent ] && echo "for good" || echo "for $how days")."
 }
 
+# The rules for an open pull request: it must link a task its author holds,
+# and its author must not be paused. One that passes gets its "ready for
+# Charlie" label refreshed.
+enforce_open_pr() { # number, facts from pr_facts
+  local pr=$1 author standing decision
+  author=$(jq -r .author <<<"$2")
+  standing=$(standing_of "$author" "$pr")
+  decision=$(rule pr_decision "$(jq -c --arg m "$maintainer" --argjson s "$standing" '. + {maintainer: $m, standing: $s}' <<<"$2")" | jq -r .)
+  case $decision in
+    no-task) close_rubbish "$pr" "$author" "@$author, thank you, but every pull request must link a task you have claimed, with a line like \"Fixes #123\" in its description. This one links none, so it is closed. See START-HERE.md." ;;
+    not-claimed) close_rubbish "$pr" "$author" "@$author, thank you, but the task this pull request links is not claimed by you. Claim a task first by commenting /claim on it. See START-HERE.md." ;;
+    blocked) close_pr "$pr" "$(label blocked)" "@$author, pull requests from this account are paused because of $(conf .rubbish_limit) pull requests closed by the rules within $(conf .rubbish_window_days) days. See START-HERE.md." ;;
+    ok) "$contrib_dir/ready.sh" "$pr" >/dev/null ;;
+  esac
+}
+
 # Bot comments carry a hidden marker so they are found again; only the bot's
 # own comments are trusted, as anyone can paste a marker.
 marker() { printf '<!-- contrib:%s -->' "$1"; }

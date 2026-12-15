@@ -59,13 +59,14 @@ run_timers() { # open pull request facts
 }
 
 check_prs() { # open pull request facts
-  local n
-  jq -c --arg m "$maintainer" '.[] | select(.author != $m and .author_type != "Bot")' <<<"$1" | while read -r p; do
+  local n p
+  jq -c '.[]' <<<"$1" | while read -r p; do
     n=$(jq -r .number <<<"$p")
-    if [ "$(rule failing_decision "$(jq -c --argjson now "$now" '. + {now: $now}' <<<"$p")" | jq -r .)" = close ]; then
+    if [ "$(jq -r .author <<<"$p")" != "$maintainer" ] && [ "$(jq -r .author_type <<<"$p")" != Bot ] &&
+       [ "$(rule failing_decision "$(jq -c --argjson now "$now" '. + {now: $now}' <<<"$p")" | jq -r .)" = close ]; then
       close_rubbish "$n" "$(jq -r .author <<<"$p")" "@$(jq -r .author <<<"$p"), thank you, but this pull request's checks were still failing $(conf .fail_close_days) days after it was opened, so it is closed. Fix them and open a new one while the task is still yours."
     else
-      "$contrib_dir/ready.sh" "$n" >/dev/null
+      enforce_open_pr "$n" "$p"
     fi
   done
 }

@@ -1,0 +1,13 @@
+# Only marks that something happened to a pull request, so contrib-pulls can
+# act on it. Runs with no rights and touches nothing; for forks this file may be
+# the contributor's own copy, so contrib-pulls trusts nothing from it.
+name: contrib-pr-event
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+permissions: {}
+jobs:
+  note:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Pull request event recorded"

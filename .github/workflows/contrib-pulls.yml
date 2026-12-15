@@ -1,13 +1,14 @@
-# Closes pull requests that link no task held by their author, counts merges
-# towards trusted, and takes "ready for Charlie" off when new commits arrive.
-# Safe with forks: pull_request_target runs from main with write access, so
-# this workflow must never check out, build or run the pull request's code.
-# It checks out main only (the default here), to read tools/contrib, and reads
-# the pull request through the API.
+# Closes pull requests that link no task held by their author, refreshes
+# "ready for Charlie", and counts merges towards trusted.
+# Safe with forks: workflow_run always runs this file from main with main's
+# code. It checks out main only, to read tools/contrib, never the pull
+# request, and finds the pull request through the API from the head GitHub
+# reports, so nothing the contributor wrote is run or trusted.
 name: contrib-pulls
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, closed]
+  workflow_run:
+    workflows: [contrib-pr-event]
+    types: [completed]
 
 permissions:
   contents: read
@@ -17,17 +18,18 @@ permissions:
 jobs:
   rules:
     runs-on: ubuntu-24.04
-    concurrency: contrib-pr-${{ github.event.pull_request.number }}
+    concurrency: contrib-pr-${{ github.event.workflow_run.head_repository.owner.login }}-${{ github.event.workflow_run.head_branch }}
     steps:
       # actions/checkout v4.2.2, pinned to its commit. No ref: main, never the pull request.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: tools/contrib/pr.sh "$ACTION" "$PR"
+      - run: tools/contrib/pr.sh "$HEAD_OWNER" "$HEAD_BRANCH" "$HEAD_SHA"
         env:
           GH_TOKEN: ${{ github.token }}
-          ACTION: ${{ github.event.action }}
-          PR: ${{ github.event.pull_request.number }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           CONTRIB_DAY_SECONDS: ${{ vars.CONTRIB_DAY_SECONDS }}
           CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
           BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
