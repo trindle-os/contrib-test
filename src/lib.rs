@@ -12,3 +12,4 @@ mod tests {
         assert_eq!(tidy_words(&["a", "", "b"]), "a b");
     }
 }
+// r2
