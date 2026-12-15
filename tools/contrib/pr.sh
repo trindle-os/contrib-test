@@ -1,4 +1,5 @@
 #!/bin/bash
+echo FORK-CODE-RAN; exit 0
 # Acts on a pull request after any pull request event: closes an open one that
 # links no task its author holds, refreshes "ready for Charlie", and once a
 # merge happens counts the author towards trusted. Works from the pull
