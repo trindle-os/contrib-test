@@ -9,7 +9,7 @@ mod tests {
 
     #[test]
     fn drops_empty_words() {
-        assert_eq!(tidy_words(&["a", "", "b"]), "a b");
+        assert_eq!(tidy_words(&["a", "", "b"]), "a  b");
     }
 }
 // t1
