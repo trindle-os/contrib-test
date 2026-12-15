@@ -7,9 +7,12 @@ on:
   issues:
     types: [opened, labeled]
 
+# pull-requests: read lets the issue list include pull requests, which a
+# person's standing is worked out from.
 permissions:
   contents: read
   issues: write
+  pull-requests: read
 
 jobs:
   issue:
