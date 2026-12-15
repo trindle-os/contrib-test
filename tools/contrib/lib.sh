@@ -91,17 +91,16 @@ comments_of() {
 # and their merged ones. With a pull request number, that one is left out,
 # then counted as closed now (mode "closed") or merged (mode "merged").
 standing_of() { # login [pr] [closed|merged]
-  local who=$1 pr=${2:-0} mode=${3:-} closings merged
+  local who=$1 pr=${2:-0} mode=${3:-} closed
   valid_login "$who" || { rule 'standing([]; 0; 0)' null; return; }
-  closings=$(gh api -X GET search/issues --paginate -f per_page=100 \
-    -f q="repo:$repo is:pr author:$who label:\"$(label closed)\"" --jq ".items[] | select(.number != $pr) | .closed_at" |
-    while read -r t; do [ -n "$t" ] && epoch "$t"; done | jq -s -c .)
-  [ "$mode" = closed ] && closings=$(jq -c --argjson t "$now" '. + [$t]' <<<"$closings")
-  merged=$(gh api -X GET search/issues --paginate -f per_page=100 \
-    -f q="repo:$repo is:pr is:merged author:$who" --jq ".items[] | select(.number != $pr) | .number" | jq -s length)
-  [ "$mode" = merged ] && merged=$((merged + 1))
-  jq -c -n -L "$contrib_dir" --argjson cfg "$cfg" --argjson c "$closings" --argjson m "$merged" \
-    --argjson now "$now" 'include "rules"; standing($c; $m; $now)'
+  # The issue list, not search: search lags behind by up to a minute.
+  closed=$(gh api -X GET "repos/$repo/issues" -f creator="$who" -f state=closed -f per_page=100 --paginate \
+    --jq ".[] | select(.pull_request != null and .number != $pr)
+      | {at: (.closed_at | fromdateiso8601), merged: (.pull_request.merged_at != null),
+         rubbish: ([.labels[].name] | index(\"$(label closed)\") != null)}" | jq -s -c .)
+  jq -c -n -L "$contrib_dir" --argjson cfg "$cfg" --argjson all "$closed" --arg mode "$mode" --argjson now "$now" \
+    'include "rules"; standing([$all[] | select(.rubbish) | .at] + (if $mode == "closed" then [$now] else [] end);
+      ([$all[] | select(.merged)] | length) + (if $mode == "merged" then 1 else 0 end); $now)'
 }
 
 # Open tasks a person holds, apart from one issue.
