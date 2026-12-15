@@ -31,8 +31,13 @@ blocked=$(jq -r '.[] | capture("contrib:blocked:(?<w>[^:]+):(?<how>[^ ]+) -->")
   | if .how == "permanent" then "- @\(.w), for good: [block on GitHub](https://github.com/\(.w))"
     else "- @\(.w), for \(.how) days" end' <<<"$recent" | sort -u)
 
-section() { printf '### %s\n\n%s\n\n' "$1" "${2:-None}"; }
-text="$(section "Ready for a yes or no" "$ready")$(section "New reports" "$reports")$(section "Tasks about to be freed" "$soon")$(section "Newly trusted" "$trusted")$(section "Blocked" "$blocked")"
+text=""
+section() { text+="### $1"$'\n\n'"${2:-None}"$'\n\n'; }
+section "Ready for a yes or no" "$ready"
+section "New reports" "$reports"
+section "Tasks about to be freed" "$soon"
+section "Newly trusted" "$trusted"
+section "Blocked" "$blocked"
 body="$(marker summary) $(marker "summary-date:$today")
 $text"
 
