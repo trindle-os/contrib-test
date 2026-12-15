@@ -19,6 +19,7 @@ answer_claim() { # comment id, login
   tasks=$(open_tasks_of "$who" "$issue")
   decision=$(rule claim_decision "$(jq -c -n --arg who "$who" --arg m "$maintainer" --argjson i "$info" \
     --argjson t "$tasks" --argjson s "$standing" '{who: $who, maintainer: $m, issue: $i, open_tasks: $t, standing: $s}')" | jq -r .)
+  echo "claim #$issue by $who: $decision (standing $standing, tasks $tasks)"
   case $decision in
     assign)
       gh api "repos/$repo/issues/$issue/assignees" -f "assignees[]=$who" >/dev/null
