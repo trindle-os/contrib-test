@@ -20,4 +20,4 @@ jobs:
         run: |
           tools/contrib/tests/rules-test.sh
           LC_ALL=C.UTF-8 tools/contrib/tests/rules-test.sh
-          shellcheck tools/contrib/*.sh tools/contrib/tests/*.sh
+          shellcheck -x -e SC2016 tools/contrib/*.sh tools/contrib/tests/*.sh

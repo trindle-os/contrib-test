@@ -3,6 +3,7 @@
 # catches up: answers claims a dropped run missed, warns and frees quiet tasks,
 # closes pull requests still failing after the limit, refreshes "ready for
 # Charlie", and writes the morning summary once a day.
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 
 answer_missed_claims() {

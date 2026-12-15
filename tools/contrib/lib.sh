@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared by the contributor bots. Sourced, never run.
 # Everything a stranger wrote is passed to gh and jq as data, never as shell.
 set -euo pipefail
@@ -5,11 +6,13 @@ contrib_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo=${GITHUB_REPOSITORY:?}
 owner=${repo%%/*}
 name=${repo#*/}
+# shellcheck disable=SC2034 # used by the scripts that source this
 maintainer=${CONTRIB_MAINTAINER:-$owner}
 now=${CONTRIB_NOW:-$(date -u +%s)}
 cfg=$(jq -c --arg day "${CONTRIB_DAY_SECONDS:-}" \
   'if $day == "" then . else .day_seconds = ($day | tonumber) end' "$contrib_dir/rules.json")
-bot=github-actions[bot]
+# shellcheck disable=SC2034
+bot="github-actions[bot]"
 
 conf() { jq -r "$1" <<<"$cfg"; }
 label() { conf ".labels[\"$1\"]"; }

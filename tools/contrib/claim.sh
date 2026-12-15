@@ -2,6 +2,7 @@
 # Answers every /claim and /unclaim on one task that has no answer yet, oldest
 # first, so a run that GitHub dropped is made up by the next one.
 # Usage: claim.sh ISSUE_NUMBER
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 issue=$1
 [[ $issue =~ ^[0-9]+$ ]] || exit 1
@@ -44,7 +45,7 @@ answer_unclaim() { # comment id, login
     remove_label "$issue" "$(label taken)"
     add_labels "$issue" "$(label ready)"
     reply "$id" "Task given back by @$who. It is free to claim again."
-    [ -x "$contrib_dir/notify.sh" ] && "$contrib_dir/notify.sh" freed "$issue" || true
+    "$contrib_dir/notify.sh" freed "$issue" || true
   else
     reply "$id" "@$who, this task is not held by you."
   fi

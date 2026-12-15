@@ -3,6 +3,7 @@
 # rules.json, and posts the same text as a comment so GitHub emails it; the
 # previous day's comment is deleted so the issue stays short.
 # Usage: summary.sh TASKS_JSON   (CONTRIB_SUMMARY_NOW=1 writes it at once)
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 tasks=${1:-[]}
 today=$(date -u -d "@$now" +%F)

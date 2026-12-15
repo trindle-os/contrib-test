@@ -3,6 +3,7 @@
 # posts a short line in Trindle's chat room. Signed with a shared secret; does
 # nothing when the secret is not set.
 # Usage: notify.sh live|merged|freed NUMBER [PERSON]
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 kind=$1 number=$2 person=${3:-}
 [ -n "${BUILDMORPHIC_CONTRIB_SECRET:-}" ] && [ -n "${BUILDMORPHIC_CONTRIB_URL:-}" ] || exit 0

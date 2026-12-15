@@ -2,11 +2,13 @@
 # Acts on an issue event: labels reports from Buildmorphic, and tells
 # Buildmorphic's chat room when the maintainer marks a task ready.
 # Usage: issues.sh opened|labeled NUMBER AUTHOR SENDER LABEL
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 action=$1 issue=$2 author=$3 sender=$4 added=${5:-}
 [[ $issue =~ ^[0-9]+$ ]] || exit 1
 case $action in
-  opened) [ "$author" = "$(conf .report_bot)" ] && add_labels "$issue" "$(label report)" ;;
-  labeled) [ "$added" = "$(label ready)" ] && [ "$sender" = "$maintainer" ] && "$contrib_dir/notify.sh" live "$issue" ;;
+  opened)
+    if [ "$author" = "$(conf .report_bot)" ]; then add_labels "$issue" "$(label report)"; fi ;;
+  labeled)
+    if [ "$added" = "$(label ready)" ] && [ "$sender" = "$maintainer" ]; then "$contrib_dir/notify.sh" live "$issue"; fi ;;
 esac
-exit 0

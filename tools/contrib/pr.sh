@@ -3,6 +3,7 @@
 # author holds, takes "ready for Charlie" off on new commits, and on a merge
 # counts the author towards trusted. Never fetches or runs the pull request's code.
 # Usage: pr.sh opened|reopened|synchronize|closed NUMBER
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 action=$1 pr=$2
 [[ $pr =~ ^[0-9]+$ ]] || exit 1

@@ -4,6 +4,7 @@
 # every tool switched off, and returns fields this script checks and caps.
 # Only this script writes, and only to this one issue.
 # Usage: task.sh ISSUE_NUMBER COMMENTER   (needs CLAUDE_CODE_OAUTH_TOKEN)
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 issue=$1 who=$2
 [[ $issue =~ ^[0-9]+$ ]] || exit 1

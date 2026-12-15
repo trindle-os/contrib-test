@@ -1,5 +1,6 @@
 #!/bin/bash
 # Creates or updates the task board's labels from rules.json. Safe to run again.
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 while IFS=$'\t' read -r key colour words; do
   l=$(label "$key")

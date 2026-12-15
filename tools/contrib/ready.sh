@@ -3,6 +3,7 @@
 # passed on its latest commit and the code review bot reviewed that commit with
 # nothing serious left open; takes it off otherwise.
 # Usage: ready.sh NUMBER
+# shellcheck source=tools/contrib/lib.sh
 . "$(dirname "$0")/lib.sh"
 pr=$1
 [[ $pr =~ ^[0-9]+$ ]] || exit 1
