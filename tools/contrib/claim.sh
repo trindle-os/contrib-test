@@ -54,8 +54,8 @@ answer_unclaim() { # comment id, login
 [ "$(issue_json "$issue" | jq -r .is_pr)" = false ] || exit 0
 all=$(comments_of "$issue")
 answered=$(jq -c --arg bot "$bot" '[.[] | select(.user == $bot) | .body | scan("contrib:reply:([0-9]+)") | .[0] | tonumber]' <<<"$all")
-jq -c --argjson done "$answered" --argjson since "$((now - $(conf .answer_within_hours) * 3600))" -L "$contrib_dir" --argjson cfg "$cfg" 'include "rules";
-  .[] | select(.type != "Bot" and (.at | fromdateiso8601) > $since and (.id as $i | $done | index($i) | not))
+jq -c --argjson answered "$answered" --argjson since "$((now - $(conf .answer_within_hours) * 3600))" -L "$contrib_dir" --argjson cfg "$cfg" 'include "rules";
+  .[] | select(.type != "Bot" and (.at | fromdateiso8601) > $since and (.id as $i | $answered | index($i) | not))
       | select((.body | command("/claim")) or (.body | command("/unclaim")))
       | {id, user, cmd: (if .body | command("/claim") then "claim" else "unclaim" end)}' <<<"$all" |
 while read -r c; do
