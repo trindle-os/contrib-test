@@ -17,8 +17,8 @@ bot="github-actions[bot]"
 conf() { jq -r "$1" <<<"$cfg"; }
 label() { conf ".labels[\"$1\"]"; }
 
-# Runs a rule from rules.jq on the JSON given.
-rule() { jq -c -L "$contrib_dir" --argjson cfg "$cfg" "include \"rules\"; $1" <<<"$2"; }
+# Runs a rule from rules.jq on the JSON given, or on standard input.
+rule() { jq -c -L "$contrib_dir" --argjson cfg "$cfg" "include \"rules\"; $1" <<<"${2:-$(cat)}"; }
 
 epoch() { date -u -d "$1" +%s; }
 
