@@ -30,8 +30,8 @@ Buttons are small icons with the words as tooltips, except Save, which is the wo
 Each change comes with a test that fails without it. Before you send a pull request run:
 
 ```bash
-cargo test --release
-cargo clippy --release -- -D warnings
+cargo test --release --locked
+cargo clippy --release --locked -- -D warnings
 ```
 
 Fix every fault the same way: find all the places it can happen, fix them with one shared piece of code, and test them together.

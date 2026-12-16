@@ -38,6 +38,8 @@ cargo test --release --locked
 cargo clippy --release --locked -- -D warnings
 ```
 
+The first build takes a while. If something fails in code your change does not touch, check it fails on an unchanged `main` too, then say so in the pull request rather than fixing it.
+
 Then open the pull request and put `Fixes #123` (your task's number) in its description. The checks run again on GitHub, and CodeRabbit reviews the change. Answer its review in the pull request.
 
 When every check passes and nothing serious is left in the review, the pull request is labelled `ready for Charlie`. The maintainer then says yes or no. A yes is a squash merge: one commit on main, credited to you.
