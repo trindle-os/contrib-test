@@ -28,3 +28,4 @@ mod kept_tests {
         assert_eq!(super::kept(&["a", "", "b"]), 2);
     }
 }
+// agreement check
