@@ -15,13 +15,15 @@ reviews:
   path_instructions:
     - path: "**/*"
       instructions: >-
-        Judge the change against docs/how-trindle-is-built.md and AGENTS.md. Flag as
-        major: a second language or toolkit, colours, sizes or on-screen words written
-        in the code instead of share/style.css, share/themes or share/lang/en/, a
-        removed setting, a change with no test that fails without it, dead code,
-        unused imports, secrets or home folder paths, and anything that trusts
-        plugin or outside input. Check that the pull request does only what its
-        linked task asks.
+        Judge the change against docs/how-trindle-is-built.md and AGENTS.md. Each
+        fault in the next list is a Major finding, never Minor or a nitpick, however
+        small it looks and even when nothing uses the line yet: a second language or
+        toolkit; a colour or size written in the code instead of share/style.css or
+        share/themes; words people read written in the code instead of
+        share/lang/en/; a removed setting; a change in behaviour with no test that
+        fails without it; dead code or an unused import; a secret or a home folder
+        path; trusting plugin or outside input. Check that the pull request does
+        only what its linked task asks.
 knowledge_base:
   code_guidelines:
     enabled: true
