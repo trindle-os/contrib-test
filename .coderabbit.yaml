@@ -2,10 +2,10 @@
 language: en-GB
 reviews:
   profile: assertive
-  # Asks for changes on major and critical faults; lesser ones are advice.
+  # Asks for changes on any finding to act on: several of the project's serious
+  # faults are graded Minor by the reviewer, so no severity floor is set.
   auto_approvals:
     enabled: true
-    min_blocking_severity: major
   # A review that stops with an error fails the required check.
   fail_commit_status: true
   high_level_summary: true
