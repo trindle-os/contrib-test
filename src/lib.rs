@@ -16,3 +16,4 @@ mod tests {
 // t2
 // t3
 // gate proof
+// gate proof 2
