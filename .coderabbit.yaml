@@ -2,6 +2,8 @@
 language: en-GB
 reviews:
   profile: assertive
+  review_progress: false
+  commit_status: false
   # Asks for changes on major and critical faults; lesser ones are advice.
   auto_approvals:
     enabled: true
