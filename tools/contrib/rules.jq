@@ -83,14 +83,31 @@ def failing_decision:
      and any($cfg.required_checks[] as $c | .checks[$c] // null; . != null and failed)
   then "close" else "keep" end;
 
-# Input: {draft, task_ok, checks: {name: conclusion}, serious_open}
+# Files that decide how a pull request is checked and reviewed.
+def guarded:
+  . as $p | any($cfg.guarded_folders[]; . as $d | $p | startswith($d))
+  or any($cfg.guarded_names[]; . == ($p | split("/") | last));
+
+# A name can be used by more than one run: every one must have passed, and at
+# least one must come from the app that owns the check.
+def passed($name; $app):
+  [.runs[] | select(.name == $name)]
+  | any(.[]; .app == $app) and all(.[]; .app == $app and .conclusion == "SUCCESS");
+
+# Input: {draft, task_ok, runs: [{name, app, conclusion}], serious_open, author,
+# maintainer, files: [path] or null when they could not all be read}
 # A check or review that never ran, or was skipped, is never a pass.
 def ready_decision:
-  [ (if .draft then "draft" else empty end),
+  . as $in
+  | [ (if .draft then "draft" else empty end),
     (if .task_ok then empty else "task" end),
-    (($cfg.required_checks + [$cfg.review_check])[] as $c
-      | if (.checks[$c] // null) == "SUCCESS" then empty else "check \($c)" end),
-    (if .serious_open > 0 then "serious review comments" else empty end)
+    ($cfg.required_checks[] as $c | if $in | passed($c; $cfg.checks_app) then empty else "check \($c)" end),
+    ($cfg.review_check as $c | if $in | passed($c; $cfg.review_bot) then empty else "check \($c)" end),
+    (if .serious_open > 0 then "serious review comments" else empty end),
+    (if .author == .maintainer then empty
+     elif .files == null then "files unread"
+     elif any(.files[]; guarded) then "guarded files"
+     else empty end)
   ] as $why
   | {ready: (($why | length) == 0), why: $why};
 

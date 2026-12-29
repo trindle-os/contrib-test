@@ -114,17 +114,26 @@ issue_json() { # number -> {state, labels, assignees, is_pr, title, author}
     is_pr: (.pull_request != null), title, author: .user.login, url: .html_url}'
 }
 
+# Every path a pull request touches, the old one of a renamed file too, or
+# null when the list cannot be read whole.
+files_of() { # number, how many files GitHub says changed
+  local list
+  list=$(gh api --paginate "repos/$repo/pulls/$1/files?per_page=100" --jq '.[] | [.filename, .previous_filename]' | jq -s -c .) ||
+    { echo null; return; }
+  jq -c --argjson n "$2" 'if length == $n then [.[][] | select(. != null)] else null end' <<<"$list"
+}
+
 # Everything the rules need to know about one pull request, read through the
 # API only: [{number, draft, created, head, author, author_type, labels, linked,
 # checks: {name: conclusion}, serious_open, pushes}]. Logins from GraphQL have no [bot].
 pr_facts() { # number
   gql -F owner="$owner" -F name="$name" -F n="$1" -f query='
 query($owner: String!, $name: String!, $n: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $n) {
-  number state merged isDraft createdAt headRefOid author { login __typename } labels(first: 30) { nodes { name } }
+  number state merged isDraft createdAt headRefOid changedFiles author { login __typename } labels(first: 30) { nodes { name } }
   closingIssuesReferences(first: 10) { nodes { number state assignees(first: 10) { nodes { login } } labels(first: 20) { nodes { name } } } }
   commits(last: 1) { nodes { commit { oid statusCheckRollup { contexts(first: 50) { nodes { __typename
-    ... on CheckRun { name conclusion checkSuite { createdAt } }
-    ... on StatusContext { context state description } } } } } } }
+    ... on CheckRun { name conclusion checkSuite { createdAt app { slug } } }
+    ... on StatusContext { context state description creator { login } } } } } } } }
   reviewThreads(first: 100) { nodes { isResolved comments(first: 1) { nodes { author { login } body } } } }
 } } }' | jq -c --argjson cfg "$cfg" '.data.repository.pullRequest as $p
   | ($p.commits.nodes[0].commit.statusCheckRollup.contexts.nodes // []) as $ctx
@@ -133,6 +142,9 @@ query($owner: String!, $name: String!, $n: Int!) { repository(owner: $owner, nam
      linked: [$p.closingIssuesReferences.nodes[] | {number, state, assignees: [.assignees.nodes[].login], labels: [.labels.nodes[].name]}],
      checks: ([$ctx[] | if .__typename == "CheckRun" then {key: .name, value: .conclusion}
                else {key: .context, value: (if .state == "PENDING" or .state == "EXPECTED" then null else .state end)} end] | from_entries),
+     changed: $p.changedFiles,
+     runs: [$ctx[] | if .__typename == "CheckRun" then {name, app: .checkSuite.app.slug, conclusion}
+            else {name: .context, app: (.creator.login // "" | sub("\\[bot\\]$"; "")), conclusion: .state} end],
      pushes: [$ctx[] | .checkSuite.createdAt? // empty | fromdateiso8601] | unique,
      serious_open: ([$p.reviewThreads.nodes[] | select(.isResolved | not) | .comments.nodes[0] // empty
        | select(.author.login == $cfg.review_bot) | select(.body as $b | any($cfg.serious_marks[]; . as $m | $b | contains($m)))] | length)

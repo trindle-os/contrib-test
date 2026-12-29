@@ -16,4 +16,4 @@ payload=$(jq -c -n --arg kind "$kind" --argjson n "$number" --arg person "$perso
   '{kind: $kind, repo: $repo, number: $n, title: ($i.title[0:120]), url: $i.url, person: $person, at: $at}')
 sig=$(printf '%s' "$payload" | openssl dgst -sha256 -hmac "$BUILDMORPHIC_CONTRIB_SECRET" -r | cut -d' ' -f1)
 curl -fsS --max-time 20 --retry 2 --retry-delay 5 -X POST "$BUILDMORPHIC_CONTRIB_URL" \
-  -H 'Content-Type: application/json' -H "X-Trindle-Signature: sha256=$sig" --data-binary "$payload" >/dev/null
+  -H 'Content-Type: application/json' -H "X-Signature-256: sha256=$sig" --data-binary "$payload" >/dev/null

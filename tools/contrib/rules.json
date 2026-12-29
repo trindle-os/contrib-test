@@ -24,8 +24,11 @@
     "blocked": "blocked"
   },
   "required_checks": ["build", "cla"],
+  "checks_app": "github-actions",
   "review_bot": "coderabbitai",
   "review_check": "CodeRabbit",
+  "guarded_folders": [".github/", ".claude/", ".cargo/", "tools/contrib/"],
+  "guarded_names": [".coderabbit.yaml", "CLAUDE.md", "AGENTS.md", "rust-toolchain.toml"],
   "task_model": "claude-sonnet-5-5",
   "report_bot": "buildmorphic[bot]",
   "serious_marks": ["Critical", "Major"]

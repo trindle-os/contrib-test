@@ -1,17 +1,20 @@
-# Start here
+# Build Trindle's code without knowing how to code
 
-Thank you for wanting to help with Trindle. Trindle is a Linux desktop written in Rust, with its own toolkit and its own window manager, built on Debian 13.
+Your own AI assistant (Claude Code, Codex or another) writes the code. You choose the job and try the result.
 
-This page is the whole set of rules. Your AI helper (Claude Code, Codex or another) reads the same rules in [AGENTS.md](AGENTS.md).
+1. **Pick a job** from the [issues labelled `ready`](../../issues?q=is%3Aopen+label%3Aready). `good first task` is a good place to begin.
+2. **Claim it:** comment `/claim` on the issue.
+3. **Point your assistant at [AGENTS.md](AGENTS.md)** and give it the issue number.
+4. **Try it** on your own computer.
+5. **Send it** as a pull request. It is checked and reviewed, and the maintainer says yes or no.
 
-## Two ways in
+You need a GitHub account, an AI assistant, a computer that can build Trindle (Debian 13), and to sign the [contributor agreement](CONTRIBUTING.md#contributor-agreement) once. Not every change is taken.
 
-- **Report a problem, no GitHub account needed.** Use [trindle.buildmorphic.com/report](https://trindle.buildmorphic.com/report) or the **Report a problem** button in Trindle. Reports arrive here labelled `report`. They cannot be claimed; the maintainer turns them into tasks.
-- **Take a task and send a change.** On GitHub only, as below.
+Trindle is a Linux desktop written in Rust, with its own toolkit and its own window manager. The rest of this page is the whole set of rules; your assistant reads the same ones.
 
 ## 1. Find a task
 
-Open the [issues labelled `ready`](../../issues?q=is%3Aopen+label%3Aready). Each one says what to do, which files it touches and exactly what done looks like. `good first task` is a good place to begin.
+Each [`ready` issue](../../issues?q=is%3Aopen+label%3Aready) says what to do, which files it touches and exactly what done looks like.
 
 ## 2. Claim it
 
@@ -42,7 +45,7 @@ The first build takes a while. If something fails in code your change does not t
 
 Then open the pull request and put `Fixes #123` (your task's number) in its description. The checks run again on GitHub, and CodeRabbit reviews the change. Answer its review in the pull request.
 
-When every check passes and nothing serious is left in the review, the pull request is labelled `ready for Charlie`. The maintainer then says yes or no. A yes is a squash merge: one commit on main, credited to you.
+When every check passes and nothing serious is left in the review, the pull request is labelled `ready for Charlie`. The maintainer then says yes or no. A change to the files that check or review pull requests (`.github/`, `.coderabbit.yaml`, `AGENTS.md`, `tools/contrib/` and the like) is never labelled; the maintainer reads it by hand. A yes is a squash merge: one commit on main, credited to you.
 
 First pull request? Sign the contributor agreement when the bot asks. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -58,6 +61,10 @@ The bot closes a pull request, with a note saying why, when:
 
 - **Trusted:** after **3 merged pull requests**, automatically. Trusted contributors hold two tasks and may take `high priority` ones.
 - **Blocked:** each closing above counts against you. **3 within 30 days** pauses your pull requests and claims for **30 days**; the bot closes or refuses them meanwhile. A **second** pause is permanent.
+
+## Other ways to help
+
+Report a problem, with no GitHub account, at [trindle.buildmorphic.com/report](https://trindle.buildmorphic.com/report) or with the **Report a problem** button in Trindle. Reports arrive here labelled `report` and cannot be claimed. Ideas and translations are welcome on the [community](https://trindle-community.buildmorphic.com).
 
 ## Security problems
 

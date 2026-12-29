@@ -78,17 +78,30 @@ check "failing old" failing_decision "{\"now\":$((3*d)),\"created\":0,\"checks\"
 check "pending old" failing_decision "{\"now\":$((9*d)),\"created\":0,\"checks\":{\"build\":null}}" '"keep"'
 check "passing old" failing_decision "{\"now\":$((9*d)),\"created\":0,\"checks\":{\"build\":\"SUCCESS\",\"cla\":\"SUCCESS\"}}" '"keep"'
 
-all='{"build":"SUCCESS","cla":"SUCCESS","CodeRabbit":"SUCCESS"}'
-ready() { echo "{\"draft\":false,\"task_ok\":true,\"checks\":$1,\"serious_open\":$2}"; }
+run() { echo "{\"name\":\"$1\",\"app\":\"$2\",\"conclusion\":\"$3\"}"; }
+b=$(run build github-actions SUCCESS)
+c=$(run cla github-actions SUCCESS)
+r=$(run CodeRabbit coderabbitai SUCCESS)
+all="[$b,$c,$r]"
+ready() { echo "{\"draft\":false,\"task_ok\":true,\"runs\":$1,\"serious_open\":$2,\"author\":\"ann\",\"maintainer\":\"boss\",\"files\":[\"src/a.rs\"]}"; }
 check "ready all good" "ready_decision|.ready" "$(ready "$all" 0)" 'true'
-check "check missing" "ready_decision|.ready" "$(ready '{"build":"SUCCESS","CodeRabbit":"SUCCESS"}' 0)" 'false'
-check "check failed" "ready_decision|.ready" "$(ready '{"build":"FAILURE","cla":"SUCCESS","CodeRabbit":"SUCCESS"}' 0)" 'false'
-check "no review" "ready_decision|.ready" "$(ready '{"build":"SUCCESS","cla":"SUCCESS"}' 0)" 'false'
-check "review skipped" "ready_decision|.ready" "$(ready '{"build":"SUCCESS","cla":"SUCCESS","CodeRabbit":"SKIPPED"}' 0)" 'false'
-check "review neutral" "ready_decision|.ready" "$(ready '{"build":"SUCCESS","cla":"SUCCESS","CodeRabbit":"NEUTRAL"}' 0)" 'false'
+check "check missing" "ready_decision|.ready" "$(ready "[$b,$r]" 0)" 'false'
+check "check failed" "ready_decision|.ready" "$(ready "[$(run build github-actions FAILURE),$c,$r]" 0)" 'false'
+check "same name once failed" "ready_decision|.ready" "$(ready "[$(run build github-actions FAILURE),$b,$c,$r]" 0)" 'false'
+check "same name still running" "ready_decision|.ready" "$(ready "[$b,{\"name\":\"build\",\"app\":\"github-actions\",\"conclusion\":null},$c,$r]" 0)" 'false'
+check "no review" "ready_decision|.ready" "$(ready "[$b,$c]" 0)" 'false'
+check "review faked by a job" "ready_decision|.ready" "$(ready "[$b,$c,$(run CodeRabbit github-actions SUCCESS)]" 0)" 'false'
+check "review skipped" "ready_decision|.ready" "$(ready "[$b,$c,$(run CodeRabbit coderabbitai SKIPPED)]" 0)" 'false'
+check "review neutral" "ready_decision|.ready" "$(ready "[$b,$c,$(run CodeRabbit coderabbitai NEUTRAL)]" 0)" 'false'
 check "serious open" "ready_decision|.ready" "$(ready "$all" 1)" 'false'
-check "draft" "ready_decision|.ready" '{"draft":true,"task_ok":true,"checks":'"$all"',"serious_open":0}' 'false'
-check "task lost" "ready_decision|.ready" '{"draft":false,"task_ok":false,"checks":'"$all"',"serious_open":0}' 'false'
+check "draft" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.draft = true')" 'false'
+check "task lost" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.task_ok = false')" 'false'
+for f in .github/workflows/ci.yml .coderabbit.yaml .claude/a CLAUDE.md src/AGENTS.md tools/contrib/ready.sh rust-toolchain.toml .cargo/config.toml; do
+  check "guarded $f" "ready_decision|.ready" "$(ready "$all" 0 | jq -c --arg f "$f" '.files += [$f]')" 'false'
+done
+check "guarded by the maintainer" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.author = "boss" | .files = [".github/x"]')" 'true'
+check "files unread" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.files = null')" 'false'
+check "ordinary tool" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.files = ["tools/build.sh"]')" 'true'
 
 check "command exact" 'command("/claim")' '" /Claim \n"' 'true'
 check "command inside text" 'command("/claim")' '"please /claim"' 'false'
