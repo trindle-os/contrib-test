@@ -14,6 +14,10 @@ Fixes #
 - [ ] It follows [docs/how-trindle-is-built.md](../docs/how-trindle-is-built.md)
 - [ ] Anything in it written by someone else is named below, with its source and licence
 
+## The check in a new chat
+
+<!-- Paste what the new chat reported when it followed CHECK.md. -->
+
 ## Contributor agreement
 
 - [ ] I have read the [contributor copyright assignment](../CLA-v1.md). I am over 18, and my employer, if any, has no claim on this change, has agreed in writing, or has signed Part B.

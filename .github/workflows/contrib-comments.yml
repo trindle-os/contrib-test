@@ -32,8 +32,8 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           CONTRIB_DAY_SECONDS: ${{ vars.CONTRIB_DAY_SECONDS }}
           CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
-          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
-          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
+          CHAT_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          CHAT_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
 
   task:
     # Only the maintainer's own comment counts; task.sh checks the login again.
@@ -55,5 +55,5 @@ jobs:
           WHO: ${{ github.event.comment.user.login }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
-          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
-          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
+          CHAT_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          CHAT_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}

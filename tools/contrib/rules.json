@@ -29,8 +29,7 @@
   "review_bot": "coderabbitai",
   "review_check": "CodeRabbit",
   "guarded_folders": [".github/", ".claude/", ".cargo/", "tools/contrib/"],
-  "guarded_names": ["how-trindle-is-built.md", ".coderabbit.yaml", "CLAUDE.md", "AGENTS.md", "rust-toolchain.toml"],
+  "guarded_names": ["how-trindle-is-built.md", "CHECK.md", ".coderabbit.yaml", "CLAUDE.md", "AGENTS.md", "rust-toolchain.toml"],
   "task_model": "claude-sonnet-5-5",
-  "report_bot": "buildmorphic[bot]",
   "serious_marks": ["Critical", "Major"]
 }

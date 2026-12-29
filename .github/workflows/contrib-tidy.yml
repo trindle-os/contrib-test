@@ -34,5 +34,5 @@ jobs:
           CONTRIB_SUMMARY_NOW: ${{ inputs.summary_now && '1' || '' }}
           CONTRIB_DAY_SECONDS: ${{ vars.CONTRIB_DAY_SECONDS }}
           CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
-          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
-          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
+          CHAT_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          CHAT_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}

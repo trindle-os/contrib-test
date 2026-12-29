@@ -30,6 +30,7 @@ jobs:
           AUTHOR: ${{ github.event.issue.user.login }}
           SENDER: ${{ github.event.sender.login }}
           LABEL: ${{ github.event.label.name }}
+          CONTRIB_REPORT_BOT: buildmorphic[bot]
           CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
-          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
-          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
+          CHAT_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          CHAT_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}

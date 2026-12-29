@@ -32,5 +32,5 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           CONTRIB_DAY_SECONDS: ${{ vars.CONTRIB_DAY_SECONDS }}
           CONTRIB_MAINTAINER: ${{ vars.CONTRIB_MAINTAINER }}
-          BUILDMORPHIC_CONTRIB_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
-          BUILDMORPHIC_CONTRIB_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
+          CHAT_URL: ${{ vars.BUILDMORPHIC_CONTRIB_URL }}
+          CHAT_SECRET: ${{ secrets.BUILDMORPHIC_CONTRIB_SECRET }}
