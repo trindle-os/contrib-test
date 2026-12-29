@@ -38,7 +38,7 @@ def claim_decision:
   .issue as $i | .standing as $s | $cfg.labels as $l | .who as $w | ($w == .maintainer) as $m
   | if ($m | not) and ($s | is_blocked) then "blocked"
     elif $i.state != "open" then "closed"
-    elif ($i | has_label($l.report)) then "report"
+    elif ($i | has_label($l.report) or has_label($l.idea)) then "report"
     elif ($i.assignees | index($w)) != null then "yours"
     elif ($i.assignees | length) > 0 or ($i | has_label($l.taken)) then "taken"
     elif ($i | has_label($l.ready)) | not then "not-ready"

@@ -30,7 +30,7 @@ answer_claim() { # comment id, login
     yours) reply "$id" "@$who, this task is already yours." ;;
     taken) reply "$id" "@$who, thank you, but this task is already taken. Tasks labelled \"$(label ready)\" are free to claim." ;;
     not-ready) reply "$id" "@$who, this issue is not open for claiming. Tasks labelled \"$(label ready)\" are free to claim." ;;
-    report) reply "$id" "@$who, reports cannot be claimed. Once a report is turned into a task it is labelled \"$(label ready)\"." ;;
+    report) reply "$id" "@$who, reports and ideas cannot be claimed. Once one is turned into a task it is labelled \"$(label ready)\"." ;;
     closed) reply "$id" "@$who, this task is closed." ;;
     high-priority) reply "$id" "@$who, high-priority tasks are for trusted contributors. A contributor becomes trusted after $(conf .trusted_merges) merged pull requests. Tasks labelled \"$(label first)\" are a good start." ;;
     limit) reply "$id" "@$who, each contributor holds $(conf .tasks_new) task at a time, or $(conf .tasks_trusted) once trusted after $(conf .trusted_merges) merged pull requests. Finish or /unclaim the one held first." ;;

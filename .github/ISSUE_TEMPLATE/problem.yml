@@ -1,0 +1,18 @@
+name: Report a problem
+description: Something in Trindle does not work as it should
+labels: ["report"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      placeholder: "I pressed Restart and the screen stayed black"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and computer
+      placeholder: "0.9.5 beta, ThinkPad T490"
+    validations:
+      required: true

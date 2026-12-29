@@ -30,6 +30,7 @@ check "claim taken task" claim_decision "$(claim "$(issue '["taken"]' '["bob"]')
 check "claim own task" claim_decision "$(claim "$(issue '["taken"]' '["ann"]')" 0 "$free")" '"yours"'
 check "claim unready" claim_decision "$(claim "$(issue '[]' '[]')" 0 "$free")" '"not-ready"'
 check "claim report" claim_decision "$(claim "$(issue '["report"]' '[]')" 0 "$free")" '"report"'
+check "claim idea" claim_decision "$(claim "$(issue '["idea","ready"]' '[]')" 0 "$free")" '"report"'
 check "claim high new" claim_decision "$(claim "$(issue '["ready","high priority"]' '[]')" 0 "$free")" '"high-priority"'
 check "claim high trusted" claim_decision "$(claim "$(issue '["ready","high priority"]' '[]')" 0 "$trusted")" '"assign"'
 check "claim over limit" claim_decision "$(claim "$(issue '["ready"]' '[]')" 1 "$free")" '"limit"'
@@ -96,7 +97,7 @@ check "review neutral" "ready_decision|.ready" "$(ready "[$b,$c,$(run CodeRabbit
 check "serious open" "ready_decision|.ready" "$(ready "$all" 1)" 'false'
 check "draft" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.draft = true')" 'false'
 check "task lost" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.task_ok = false')" 'false'
-for f in .github/workflows/ci.yml .coderabbit.yaml .claude/a CLAUDE.md src/AGENTS.md tools/contrib/ready.sh rust-toolchain.toml .cargo/config.toml; do
+for f in docs/how-trindle-is-built.md .github/workflows/ci.yml .coderabbit.yaml .claude/a CLAUDE.md src/AGENTS.md tools/contrib/ready.sh rust-toolchain.toml .cargo/config.toml; do
   check "guarded $f" "ready_decision|.ready" "$(ready "$all" 0 | jq -c --arg f "$f" '.files += [$f]')" 'false'
 done
 check "guarded by the maintainer" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.author = "boss" | .files = [".github/x"]')" 'true'
@@ -106,6 +107,10 @@ check "ordinary tool" "ready_decision|.ready" "$(ready "$all" 0 | jq -c '.files 
 check "command exact" 'command("/claim")' '" /Claim \n"' 'true'
 check "command inside text" 'command("/claim")' '"please /claim"' 'false'
 check "command null" 'command("/claim")' 'null' 'false'
+
+for f in problem:report idea:idea; do
+  grep -qxF "labels: [\"${f#*:}\"]" "$here/../../.github/ISSUE_TEMPLATE/${f%:*}.yml" || { echo "FAIL form ${f%:*} is not labelled"; fails=$((fails + 1)); }
+done
 
 if [ "$fails" -gt 0 ]; then echo "$fails failed"; exit 1; fi
 echo "all rules pass"

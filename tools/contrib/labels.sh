@@ -12,7 +12,8 @@ taken	6e7781	Claimed by the person assigned
 first	1d76db	A good first task
 high	b60205	Trusted contributors only
 charlie	5319e7	Checks passed and reviewed: waiting for the maintainer
-report	fbca04	A report from Buildmorphic: cannot be claimed
+report	fbca04	A problem report: cannot be claimed
+idea	c5def5	An idea: cannot be claimed
 closed	57606a	Closed by the contributor rules
 blocked	000000	Closed: the author is paused
 LABELS

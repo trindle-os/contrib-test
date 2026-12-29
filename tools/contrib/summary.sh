@@ -23,8 +23,10 @@ recent=$(gh api -X GET "repos/$repo/issues/comments" -f since="$since" -f per_pa
   --jq ".[] | select(.user.login == \"$bot\") | .body" | jq -R -s -c 'split("\n")')
 ready=$(gh api -X GET "repos/$repo/issues" -f labels="$(label charlie)" -f state=open -f per_page=100 --paginate \
   --jq '.[] | select(.pull_request != null) | "- [#\(.number)](\(.html_url)) \(.title), from @\(.user.login)"')
-reports=$(gh api -X GET "repos/$repo/issues" -f labels="$(label report)" -f state=open -f since="$since" -f per_page=100 --paginate \
-  --jq ".[] | select((.created_at | fromdateiso8601) >= $((now - 86400))) | \"- [#\\(.number)](\\(.html_url)) \\(.title)\"")
+reports=$(for kind in report idea; do
+  gh api -X GET "repos/$repo/issues" -f labels="$(label $kind)" -f state=open -f since="$since" -f per_page=100 --paginate \
+    --jq ".[] | select((.created_at | fromdateiso8601) >= $((now - 86400))) | \"- [#\\(.number)](\\(.html_url)) \\(.title)\""
+done)
 soon=$(jq -r '.[] | select(.soon and .action != "free" and .action != "hold") | "- [#\(.number)](\(.url)) \(.title), held by @\(.assignees[0])"' <<<"$tasks")
 trusted=$(jq -r '.[] | capture("contrib:trusted:(?<w>[^ ]+) -->") | "- @\(.w)"' <<<"$recent" | sort -u)
 blocked=$(jq -r '.[] | capture("contrib:blocked:(?<w>[^:]+):(?<how>[^ ]+) -->")
@@ -34,7 +36,7 @@ blocked=$(jq -r '.[] | capture("contrib:blocked:(?<w>[^:]+):(?<how>[^ ]+) -->")
 text=""
 section() { text+="### $1"$'\n\n'"${2:-None}"$'\n\n'; }
 section "Ready for a yes or no" "$ready"
-section "New reports" "$reports"
+section "New reports and ideas" "$reports"
 section "Tasks about to be freed" "$soon"
 section "Newly trusted" "$trusted"
 section "Newly blocked" "$blocked"

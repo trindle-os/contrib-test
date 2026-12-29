@@ -64,7 +64,7 @@ The bot closes a pull request, with a note saying why, when:
 
 ## Other ways to help
 
-Report a problem, with no GitHub account, at [trindle.buildmorphic.com/report](https://trindle.buildmorphic.com/report) or with the **Report a problem** button in Trindle. Reports arrive here labelled `report` and cannot be claimed. Ideas and translations are welcome on the [community](https://trindle-community.buildmorphic.com).
+Building Trindle needs only a GitHub account. Problems and ideas can go to either place: open an [issue here](../../issues/new/choose), or, with no GitHub account, use [trindle.buildmorphic.com/report](https://trindle.buildmorphic.com/report), the **Report a problem** button in Trindle or the [community](https://trindle-community.buildmorphic.com). Neither can be claimed until the maintainer makes it a task. Translations are welcome on the community.
 
 ## Security problems
 

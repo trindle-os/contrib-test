@@ -1,5 +1,5 @@
 #!/bin/bash
-# Turns a report into a task when the maintainer comments /task on it.
+# Turns a report or an idea into a task when the maintainer comments /task on it.
 # The report is a stranger's text: Claude gets it as information only, with
 # every tool switched off, and returns fields this script checks and caps.
 # Only this script writes, and only to this one issue.
@@ -11,7 +11,7 @@ issue=$1 who=$2
 [ "$who" = "$maintainer" ] || exit 0
 info=$(gh api "repos/$repo/issues/$issue" --jq '{title, body: (.body // ""), labels: [.labels[].name], pr: (.pull_request != null)}')
 [ "$(jq -r .pr <<<"$info")" = false ] || exit 0
-jq -e --arg l "$(label report)" '.labels | index($l) != null' <<<"$info" >/dev/null || exit 0
+jq -e --arg r "$(label report)" --arg d "$(label idea)" '.labels | index($r) != null or index($d) != null' <<<"$info" >/dev/null || exit 0
 
 files=$(git ls-files | head -n 3000)
 schema='{"type":"object","additionalProperties":false,"required":["title","what","files","done"],"properties":{
@@ -43,5 +43,6 @@ body=$(jq -r -n --argjson t "$task" --argjson i "$info" '
 "### What to do\n\n\($t.what)\n\n### Files it touches\n\n\([$t.files[] | "- `\(.)`"] | join("\n") | if . == "" then "To be found" else . end)\n\n### Done means\n\n\($t.done)\n\n<details><summary>Original report</summary>\n\n\($i.body[0:50000] | split("\n") | map("> " + .) | join("\n"))\n\n</details>"')
 gh api -X PATCH "repos/$repo/issues/$issue" -f title="$(jq -r .title <<<"$task")" -f body="$body" >/dev/null
 remove_label "$issue" "$(label report)"
+remove_label "$issue" "$(label idea)"
 add_labels "$issue" "$(label ready)"
 "$contrib_dir/notify.sh" live "$issue" || true

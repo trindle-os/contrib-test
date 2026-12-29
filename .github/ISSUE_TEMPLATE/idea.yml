@@ -1,0 +1,11 @@
+name: Suggest an idea
+description: Something Trindle could do
+labels: ["idea"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: The idea
+      placeholder: "A shortcut that moves a window to the other screen"
+    validations:
+      required: true
